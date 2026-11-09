@@ -166,6 +166,7 @@ NKEY = len(PLANES) * NSTRIP * NB
 _RES_POS = 10.0 ** np.arange(-5.0, np.log10(2.0) + 1e-9, 0.01)
 RES_EDGES = np.concatenate([-_RES_POS[::-1], _RES_POS])
 NBR = len(RES_EDGES) - 1
+RES_CENTERS = 0.5 * (RES_EDGES[1:] + RES_EDGES[:-1])
 NKEY_R = len(PLANES) * NSTRIP * NBR
 
 # strip positions: per (plane, strip) the sum of the positions and the number of
@@ -1042,6 +1043,18 @@ def plot_residual_hist_period_comparison(Rs, fit, title, output_file, nbins=101,
                 fracs[lab] = counts[lab] / H.sum()
                 ax.stairs(fracs[lab], edges, fill=True, color=col, alpha=0.35)
                 ax.stairs(fracs[lab], edges, color=col, lw=1.1)
+            # mean residual of each set (full histogram, |residual| clipped at 2)
+            means = {lab: float(np.average(RES_CENTERS, weights=Hs[lab]))
+                     for lab in counts}
+            for lab, col in zip(labels, colors):
+                if lab in means:
+                    ax.axvline(means[lab], color=col, ls="--", lw=1.0)
+            text = "\n".join(f"mean {lab}: {m:.3g}" for lab, m in means.items())
+            if len(means) == 2:
+                text += f"\n{labB} - {labA}: {means[labB] - means[labA]:.2g}"
+            ax.text(0.02, 0.97, text, transform=ax.transAxes, fontsize=6.5,
+                    va="top", ha="left",
+                    bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.85))
             ax.axvline(0.0, color="black", lw=0.8)
             ax.set_xlim(-half, half)
             if c == 0:
