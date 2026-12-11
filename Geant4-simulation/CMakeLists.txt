@@ -82,10 +82,6 @@ target_compile_definitions(MuravesSim PRIVATE
     CRY_DATA_PATH="${CRY_PATH}/data"
 )
 
-target_compile_definitions(MuravesSim PRIVATE
-    CRY_DATA_PATH="${CRY_PATH}/data"
-)
-
 #----------------------------------------------------------------------------
 # Copy scripts to the build directory
 #

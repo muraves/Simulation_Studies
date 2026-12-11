@@ -286,9 +286,9 @@ if (_detType == "triangular") {
 
     // 4. Build the stations -------------------
     double posFirstBarMod0 = -((float) _nBars -0.5) * _barBase / 2.; //position of first bar (i.e., bar at most-negative coordinate)
-    G4cout << "[MuravesDetector::Construct] -((float) _nBars -0.5) * _barBase / 2. = " << -((float) _nBars -0.5) * _barBase / 2. << G4endl;
+    //G4cout << "[MuravesDetector::Construct] -((float) _nBars -0.5) * _barBase / 2. = " << -((float) _nBars -0.5) * _barBase / 2. << G4endl;
     double posFirstBarMod1 = posFirstBarMod0 + (_nBars) * _barBase/2. ;
-    G4cout << "[MuravesDetector::Construct] posFirstBarMod0 + (_nBars) * _barBase/2. = " << -((float) _nBars -0.5) * _barBase / 2.+ (_nBars) * _barBase/2. << G4endl;
+    //G4cout << "[MuravesDetector::Construct] posFirstBarMod0 + (_nBars) * _barBase/2. = " << -((float) _nBars -0.5) * _barBase / 2.+ (_nBars) * _barBase/2. << G4endl;
     
     double posFirstBar[] = {posFirstBarMod0,posFirstBarMod1};
 
@@ -456,7 +456,7 @@ if (_detType == "triangular") {
           
           barName.str("");
 
-           G4cout << "[CONSTRUCT: Bar position]: Station" << iStation << ": " << posFirstBar[iModule] + (iBar+0.5) * (_barBase) << "(barNo" << 2*iBar + 1 << ")" << G4endl;
+           //G4cout << "[CONSTRUCT: Bar position]: Station" << iStation << ": " << posFirstBar[iModule] + (iBar+0.5) * (_barBase) << "(barNo" << 2*iBar + 1 << ")" << G4endl;
 
           G4cout << "[CONSTRUCT: Bar boundaries]: Station" << iStation << ": " << _zPosStations[iStation] + zOffset << G4endl;
           G4cout << "[CONSTRUCT: Bar boundaries]: Station" << iStation << ": " << _zPosStations[iStation] - zOffset << G4endl;
@@ -488,7 +488,7 @@ if (_detType == "triangular") {
           
         barName.str("");
 
-        G4cout << "[CONSTRUCT: Bar position]: Station" << iStation << ": " << posFirstBar[iModule] + (iBar) * (_barBase) << "(barNo" << 2 * iBar << ")" << G4endl;
+        //G4cout << "[CONSTRUCT: Bar position]: Station" << iStation << ": " << posFirstBar[iModule] + (iBar) * (_barBase) << "(barNo" << 2 * iBar << ")" << G4endl;
 
         G4ThreeVector barPos(posFirstBar[iModule] + (iBar) * (_barBase),_yPosStations[iStation],_zPosStations[iStation] - zOffset);
 
