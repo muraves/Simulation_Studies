@@ -456,6 +456,8 @@ if (_detType == "triangular") {
           
           barName.str("");
 
+           //G4cout << "[CONSTRUCT: Bar position]: Station" << iStation << ": " << posFirstBar[iModule] + (iBar+0.5) * (_barBase) << "(barNo" << 2*iBar + 1 << ")" << G4endl;
+
           G4cout << "[CONSTRUCT: Bar boundaries]: Station" << iStation << ": " << _zPosStations[iStation] + zOffset << G4endl;
           G4cout << "[CONSTRUCT: Bar boundaries]: Station" << iStation << ": " << _zPosStations[iStation] - zOffset << G4endl;
 
@@ -485,6 +487,8 @@ if (_detType == "triangular") {
               checkOverlaps);
           
         barName.str("");
+
+        //G4cout << "[CONSTRUCT: Bar position]: Station" << iStation << ": " << posFirstBar[iModule] + (iBar) * (_barBase) << "(barNo" << 2 * iBar << ")" << G4endl;
 
         G4ThreeVector barPos(posFirstBar[iModule] + (iBar) * (_barBase),_yPosStations[iStation],_zPosStations[iStation] - zOffset);
 
@@ -710,7 +714,7 @@ new G4PVPlacement(0,
       logicWorld,                //its mother  volume
       false,                   //no boolean operation
       0,                       //copy number
-      checkOverlaps);          //overlaps checking
+      checkOverlaps);         //overlaps checking
 
       G4cout << "[Construct: shift]" << _AlShellHeight << G4endl;
       G4cout << "[Construct: shift]" << _zPosStations[1]<< G4endl;

@@ -1,3 +1,4 @@
+*.svg
 build/
 build-cont/
 build-cont-t2b/
@@ -9,7 +10,6 @@ generated_submit.condor
 *.png
 *.xml
 .DS_Store
-*.svg
 *.env
 
 # Python
@@ -37,7 +37,20 @@ PUMAS-and-TURTLE/Mulder/analyze_muon_states.py
 PUMAS-and-TURTLE/Mulder/test_2/
 Skin_effect/
 
-# From master
-!CMakeLists.txt
 .vscode/
 PUMAS-and-TURTLE/Mulder/mulder_output/
+
+# Build directories and Double_ratio analysis outputs
+build-t2b/
+Double_ratio/atmospheric_spaceweather_correlations/
+Double_ratio/chi2_morphing/
+Double_ratio/chi2_strip_analysis/
+Double_ratio/muraves_angular_rate_maps/
+Double_ratio/muraves_chi2_plots/
+Double_ratio/muraves_chi2_scan/
+Double_ratio/muraves_control_region_per_run/
+Double_ratio/old/
+Double_ratio/plots_mulder/
+Double_ratio/run_periods/
+Double_ratio/slowcontrol_plots/
+Double_ratio/test_output/
