@@ -126,15 +126,17 @@ G4double PrimaryGeneratorAction_EcoMug::J(G4double p, G4double theta)
 	G4double denom = 1 + pow(P1,2) + P2 + P4;
 	G4double cos_theta_atm = sqrt(num/denom);
 
-	// Guan's flux formula is give in terms of energy
-	G4double E_muon;
-	E_muon = sqrt(p*p+0.10566*0.10566);
+	// Guan's flux formula is given in terms of (total) energy, dN/dE.
+	// EcoMug samples p uniformly and expects dN/dp = dN/dE * dE/dp = dN/dE * p/E
+	const G4double m_muon = 0.1056583755; // GeV
+	G4double E_muon = sqrt(p*p + m_muon*m_muon);
+	G4double jacobian = p / E_muon;
 
-    G4double A = 1400; 
+    G4double A = 1400;
 	G4double B = E_muon*(1 + 3.64/(E_muon*pow(cos_theta_atm,1.29)));
     G4double C = 1. / (1. + 1.1*E_muon*cos_theta_atm/115.);
     G4double D = 0.054 / (1. + 1.1*E_muon*cos_theta_atm/850.);
-    return A*pow(B,-2.7)*(C+D);
+    return A*pow(B,-2.7)*(C+D)*jacobian;
 };
 
 void PrimaryGeneratorAction_EcoMug::GeneratePrimaries(G4Event* anEvent)
@@ -151,7 +153,7 @@ void PrimaryGeneratorAction_EcoMug::GeneratePrimaries(G4Event* anEvent)
     {
         G4cout << "initializing while loop for phi-restriction" << G4endl;
         do {
-            fGenHSphere.Generate();  // generate a muon
+            fGenHSphere.GenerateFromCustomJ();  // generate a muon
             muon_pos = fGenHSphere.GetGenerationPosition();
             muon_ptot = fGenHSphere.GetGenerationMomentum() * GeV;
             muon_theta = fGenHSphere.GetGenerationTheta();
@@ -176,11 +178,10 @@ void PrimaryGeneratorAction_EcoMug::GeneratePrimaries(G4Event* anEvent)
             if (in_window0 || in_window_pi) {
                 break; // phi in either desired window
             }
-        break;
         } while (true); // repeat until muon_phi is in range
     }
     else {
-        fGenHSphere.Generate();  // generate a muon
+        fGenHSphere.GenerateFromCustomJ();  // generate a muon
         muon_pos = fGenHSphere.GetGenerationPosition();
         muon_ptot = fGenHSphere.GetGenerationMomentum() * GeV;
         muon_theta = fGenHSphere.GetGenerationTheta();
@@ -207,15 +208,16 @@ void PrimaryGeneratorAction_EcoMug::GeneratePrimaries(G4Event* anEvent)
 	fParticleGun->SetParticlePosition(G4ThreeVector(muon_pos[0], muon_pos[1], muon_pos[2]));
 	fParticleGun->SetParticleMomentumDirection(G4ParticleMomentum(a, b, c)); 
 
-	G4double E;
-	E = sqrt(muon_ptot*muon_ptot+0.10566*0.10566); // muon mass = 105.66 MeV = 0.10566 GeV
-	fParticleGun->SetParticleEnergy(E); 
-		
-	if (muon_charge > 0) 
+	if (muon_charge > 0)
     {fParticleGun->SetParticleDefinition(mu_plus);}
-	else 
+	else
     {fParticleGun->SetParticleDefinition(mu_minus);}
-	
+
+	// G4ParticleGun expects the KINETIC energy (Geant4 units); muon_ptot is already in G4 units
+	G4double m_muon = fParticleGun->GetParticleDefinition()->GetPDGMass();
+	G4double E_kin = sqrt(muon_ptot*muon_ptot + m_muon*m_muon) - m_muon;
+	fParticleGun->SetParticleEnergy(E_kin);
+
 	fParticleGun->GeneratePrimaryVertex(anEvent);
 	
 }
@@ -309,8 +311,8 @@ void PrimaryGeneratorAction_EcoMug::ReadConfigFile(const std::string& filename) 
         else if (key == "sky_center_x")     { fSkyCenter[0] = val * cm; }
         else if (key == "sky_center_y")     { fSkyCenter[1] = val * cm; }
         else if (key == "sky_center_z")     { fSkyCenter[2] = val * cm; }
-        else if (key == "min_momentum")     { fMinMom = val * GeV; }
-        else if (key == "max_momentum")     { fMaxMom = val * GeV; }
+        else if (key == "min_momentum")     { fMinMom = val; } // GeV (EcoMug units, not G4 units)
+        else if (key == "max_momentum")     { fMaxMom = val; } // GeV (EcoMug units, not G4 units)
     }
 }
 
