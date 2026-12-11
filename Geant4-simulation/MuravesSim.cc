@@ -191,9 +191,9 @@ theRunManager->SetNumberOfThreads(nThreads);
   //theRunManager->SetUserAction(new PrimaryGeneratorAction(""));
   theRunManager->SetUserInitialization(new ActionInitialization(seed));
   
-  // Initialize G4 kernel
-  //---------------------
-  theRunManager->Initialize();
+  // G4 kernel is initialized by /run/initialize in the macro, after the
+  // geometry commands have been applied (initializing here would build the
+  // detector with the default geometry before the macro is read).
 
   // Initialize visualization
   //---------------------  
