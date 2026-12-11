@@ -32,12 +32,15 @@
 
 #include "ScintBarSD.hh"
 #include "Materials.hh"
+#include <algorithm>
+#include <iterator>
 
 DetectorConstruction::DetectorConstruction(const char *detectorName)
   : G4VUserDetectorConstruction(),
     _nBars(32), _nModules(2), _nStations(4), _stationSpacing(50 * cm), _barLength(1070 * mm), _barHeight(17 * mm),
     _barBase(33. * mm), _triangEffectiveBase(32.5 * mm), _rotUpperX(NULL), _rotLowerX(NULL), _rotUpperY(NULL), _rotLowerY(NULL),
-    _halfContLengthZ(0.), _halfContLengthXY(0.), _looseAccCheck(0.), _detType("triangular"), _cornerCut(1.*mm), _zPosStations({-0.26*m,0.*m,0.262*m,1.492*m}), _yPosStations({0.289*m,0.249*m,0.207*m,0*m})
+    _halfContLengthZ(0.), _halfContLengthXY(0.), _looseAccCheck(0.), _detType("triangular"), _cornerCut(1.*mm), _zPosStations({-0.26*m,0.*m,0.262*m,1.492*m}), _yPosStations({0.289*m,0.249*m,0.207*m,0*m}),
+    _accMarginXY(30.*cm)
 {
   _messenger = new G4GenericMessenger(this, std::string("/muraves/").append(detectorName).append("/"));
   _messenger->DeclareProperty("nBars", _nBars, "Set the number of scintillating bars per module");
@@ -67,6 +70,8 @@ DetectorConstruction::DetectorConstruction(const char *detectorName)
 			      "Detector-face-enlargement factor for acceptance check (e.g. 1.1 -> enlarge face size by 10% when checking acceptance, 1 -> no enlargement)");
   _messenger->DeclareProperty("detectorType", _detType,
 			      "Set the detector type (triangular bars, square bars, monolithic layers)").SetCandidates("triangular square monolithic");
+  _messenger->DeclarePropertyWithUnit("accMarginXY", "mm", _accMarginXY,
+    "Additive margin added to the true plate half-extent when checking acceptance (mm).");
 
   Materials::makeMaterials();
 }
@@ -332,6 +337,23 @@ if (_detType == "triangular") {
     _yPosStations[2] -= offset_yPos; 
     _yPosStations[3] -= offset_yPos; 
 
+
+    // for acceptance calculation
+    auto maxZIt = std::max_element(std::begin(_zPosStations), std::end(_zPosStations));
+    auto minZIt = std::min_element(std::begin(_zPosStations), std::end(_zPosStations));
+    G4int frontIdx = std::distance(std::begin(_zPosStations), maxZIt);
+    G4int backIdx  = std::distance(std::begin(_zPosStations), minZIt);
+
+    _plateZMax = _zPosStations[frontIdx] + 0.5*layerThickness;
+    _plateZMin = _zPosStations[backIdx]  - 0.5*layerThickness;
+
+    _frontCenterY = _yPosStations[frontIdx]; // entry-plate vertical center
+    _backCenterY  = _yPosStations[backIdx];  // exit-plate vertical center
+
+    // Preserve the TRUE bar-layer transverse footprint before _halfContLengthXY
+    // gets redefined below for unrelated container-sizing purposes.
+    _plateHalfXY = (std::max(_barLength, (_barBase + xySafety) * (_nBars + 0.5))) / 2.;
+
     /*// --- Diagnostics ---
      G4cout << "_zPosStations[0]" << _zPosStations[0] << G4endl;
     G4cout << "_zPosStations[1]" << _zPosStations[1] << G4endl;
@@ -434,6 +456,8 @@ if (_detType == "triangular") {
           
           barName.str("");
 
+           //G4cout << "[CONSTRUCT: Bar position]: Station" << iStation << ": " << posFirstBar[iModule] + (iBar+0.5) * (_barBase) << "(barNo" << 2*iBar + 1 << ")" << G4endl;
+
           G4cout << "[CONSTRUCT: Bar boundaries]: Station" << iStation << ": " << _zPosStations[iStation] + zOffset << G4endl;
           G4cout << "[CONSTRUCT: Bar boundaries]: Station" << iStation << ": " << _zPosStations[iStation] - zOffset << G4endl;
 
@@ -463,6 +487,8 @@ if (_detType == "triangular") {
               checkOverlaps);
           
         barName.str("");
+
+        //G4cout << "[CONSTRUCT: Bar position]: Station" << iStation << ": " << posFirstBar[iModule] + (iBar) * (_barBase) << "(barNo" << 2 * iBar << ")" << G4endl;
 
         G4ThreeVector barPos(posFirstBar[iModule] + (iBar) * (_barBase),_yPosStations[iStation],_zPosStations[iStation] - zOffset);
 
@@ -673,6 +699,8 @@ G4Box* solidGround = new G4Box("Ground",
     0.5*ground_sizeZ);
 G4LogicalVolume* logicGround = new G4LogicalVolume(solidGround, rock_mat, "logGround");
 
+_worldOffsetX = 0.5*_AlShellHeight+0.5*layerThickness -(_zPosStations[1]+_AlShellHeight)-0.5*layerThickness;
+
 new G4PVPlacement(0,
     G4ThreeVector(0, 0, groundCenterZ),
     logicGround, "physGround",
@@ -680,13 +708,13 @@ new G4PVPlacement(0,
     false, 0, checkOverlaps);
     //rotDet
     new G4PVPlacement(rotDet,                       //no rotation
-      G4ThreeVector(0.5*_AlShellHeight+0.5*layerThickness -(_zPosStations[1]+_AlShellHeight)-0.5*layerThickness,0,0),  // centered in middle of station 1
+      G4ThreeVector(_worldOffsetX,0,0),  // centered in middle of station 1
       detContainerLog,             //its logical volume
       "DetectorMother",                //its name
       logicWorld,                //its mother  volume
       false,                   //no boolean operation
       0,                       //copy number
-      checkOverlaps);          //overlaps checking
+      checkOverlaps);         //overlaps checking
 
       G4cout << "[Construct: shift]" << _AlShellHeight << G4endl;
       G4cout << "[Construct: shift]" << _zPosStations[1]<< G4endl;
@@ -740,26 +768,43 @@ void DetectorConstruction::ConstructSDandField()
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 // Track must hit front and back layer
+// pos/dir are expected in WORLD-frame coordinates (as generated by CRY/EcoMug primaries).
+// detContainerLog's local frame (where _halfContLengthZ/_halfContLengthXY are defined:
+// local Z = viewing/depth axis, local X/Y = front-face transverse axes) is related to
+// world coordinates by the permutation baked into the rotDet placement of "DetectorMother":
+//   world X = local Z + _worldOffsetX   (depth axis, now horizontal)
+//   world Y = local X                   (transverse)
+//   world Z = local Y                   (vertical "up")
 G4bool DetectorConstruction::IsInsideAcceptance(const G4ThreeVector &pos, const G4ThreeVector &dir) const
 {
-  // 1. Reject particles not entering from front side
-  if (pos[2] < _halfContLengthZ)
+  G4double localPosZ = pos[0] - _worldOffsetX;
+  G4double localPosX = pos[1];
+  G4double localPosY = pos[2];
+
+  G4double localDirZ = dir[0];
+  G4double localDirX = dir[1];
+  G4double localDirY = dir[2];
+
+  if (localDirZ == 0.) return false;
+
+  // 1. Reject particles not entering from the front side
+  if (localPosZ < _plateZMax)
     return false;
 
-  // 2. Reject particles not hitting the front side
-  float hitPoint = fabs(pos[0] + (dir[0] / dir[2]) * (_halfContLengthZ - pos[2])); // X coordinate
-  if (hitPoint > _halfContLengthXY * _looseAccCheck)
+  // 2. Front plate hit test (X centered at 0, Y centered at _frontCenterY)
+  G4double hitPoint = fabs(localPosX + (localDirX / localDirZ) * (_plateZMax - localPosZ));
+  if (hitPoint > _plateHalfXY + _accMarginXY)
     return false;
-  hitPoint = fabs(pos[1] + (dir[1] / dir[2]) * (_halfContLengthZ - pos[2])); // Y coordinate
-  if (hitPoint > _halfContLengthXY * _looseAccCheck)
+  hitPoint = fabs((localPosY + (localDirY / localDirZ) * (_plateZMax - localPosZ)) - _frontCenterY);
+  if (hitPoint > _plateHalfXY + _accMarginXY)
     return false;
 
-  // 3. Reject particles not hitting the back side
-  hitPoint = fabs(pos[0] + (dir[0] / dir[2]) * (-_halfContLengthZ - pos[2])); // X coordinate
-  if (hitPoint > _halfContLengthXY * _looseAccCheck)
+  // 3. Back plate hit test (X centered at 0, Y centered at _backCenterY)
+  hitPoint = fabs(localPosX + (localDirX / localDirZ) * (_plateZMin - localPosZ));
+  if (hitPoint > _plateHalfXY + _accMarginXY)
     return false;
-  hitPoint = fabs(pos[1] + (dir[1] / dir[2]) * (-_halfContLengthZ - pos[2])); // Y coordinate
-  if (hitPoint > _halfContLengthXY * _looseAccCheck)
+  hitPoint = fabs((localPosY + (localDirY / localDirZ) * (_plateZMin - localPosZ)) - _backCenterY);
+  if (hitPoint > _plateHalfXY + _accMarginXY)
     return false;
 
   return true;

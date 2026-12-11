@@ -23,28 +23,32 @@
 #include "vector"
 #include "RNGWrapper.hh"
 #include "PrimaryGeneratorMessenger.hh"
+#include "PrimaryGeneratorInfo.hh"
 
 class G4Event;
 class G4ParticleGun;
 
-class PrimaryGeneratorAction_CRY : public G4VUserPrimaryGeneratorAction
+class PrimaryGeneratorAction_CRY : public G4VUserPrimaryGeneratorAction, public PrimaryGeneratorInfo
 {
 public:
   PrimaryGeneratorAction_CRY(const char * filename);
   ~PrimaryGeneratorAction_CRY();
-  void GeneratePrimaries(G4Event* anEvent);
+  void GeneratePrimaries(G4Event* anEvent) override;
 
   void InputCRY();
   void UpdateCRY(std::string* MessInput);
   void CRYFromFile(G4String newValue);
 
+   virtual std::string GetGeneratorName() const override {return "CRY";}
+  virtual std::string GetInfoSummary() const override;
+
 private:
-  std::vector<CRYParticle*> *vect; // vector of generated particles
+  std::vector<CRYParticle*> *vect = nullptr; // vector of generated particles
   G4ParticleTable* particleTable;
-  G4ParticleGun* particleGun;
-  CRYGenerator* gen;
+  G4ParticleGun* particleGun = nullptr;
+  CRYGenerator* gen = nullptr;
   G4int InputState;
-  PrimaryGeneratorMessenger* gunMessenger;
+  PrimaryGeneratorMessenger* gunMessenger = nullptr;
 
 };
 

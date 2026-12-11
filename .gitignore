@@ -1,3 +1,4 @@
+*.svg
 build/
 build-cont/
 build-cont-t2b/
@@ -8,3 +9,26 @@ generated_submit.condor
 *.png
 *.xml
 *.env
+build-t2b/
+!CMakeLists.txt
+.DS_Store
+.vscode/
+PUMAS-and-TURTLE/Mulder/mulder_output/
+
+# Analysis outputs
+*.pdf
+*.csv
+__pycache__/
+*_cache/
+Double_ratio/atmospheric_spaceweather_correlations/
+Double_ratio/chi2_morphing/
+Double_ratio/chi2_strip_analysis/
+Double_ratio/muraves_angular_rate_maps/
+Double_ratio/muraves_chi2_plots/
+Double_ratio/muraves_chi2_scan/
+Double_ratio/muraves_control_region_per_run/
+Double_ratio/old/
+Double_ratio/plots_mulder/
+Double_ratio/run_periods/
+Double_ratio/slowcontrol_plots/
+Double_ratio/test_output/
