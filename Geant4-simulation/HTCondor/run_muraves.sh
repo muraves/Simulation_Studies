@@ -7,12 +7,12 @@ SIF_PATH="/group/Muography/MURAVES/container/simulation_container/muraves-sim-la
 G4DATA_HOST="/group/Muography/MURAVES/container/simulation_container/geant4_datasets"
 G4DATA_CONTAINER="/root/geant4/datasets"
 
-NAME="MARIAELENA"
-DETECTOR="NERO"
+NAME="MARIAELENA_GEOMETRY"
+DETECTOR="BLU"
 
 OUTPUT_TMP=$TMPDIR/${CLUSTER_ID}_${PROC_ID}
 #OUTPUT_HOST="/user/dgeeraer/MURAVES/output_simulation"
-OUTPUT_HOST="/user/dgeeraer/MURAVES/output_simulation/${CLUSTER_ID}"
+OUTPUT_HOST="/user/dgeeraer/MURAVES/output_geant4/${CLUSTER_ID}"
 mkdir -p "${OUTPUT_HOST}"
 OUTPUT_CONTAINER="/output"
 #OUTPUT_PNFS="/pnfs/iihe/muraves/muraves_SIM/FS_UR"
@@ -28,7 +28,7 @@ ${OUTPUT_TMP}:${OUTPUT_CONTAINER} \
     --pwd /user/dgeeraer/MURAVES/Simulation_Studies/Geant4-simulation/build-t2b \
     --env GEANT4_DATA_DIR=${G4DATA_CONTAINER},CLUSTER_ID=${CLUSTER_ID},PROCESS_ID=${PROC_ID},NAME_FLAG=${NAME_FLAG} \
     ${SIF_PATH} \
-    ./MuravesSim --m run.mac
+    ./MuravesSim --m run.mac --generator EcoMug
 
 echo "Copying output to host..."
 

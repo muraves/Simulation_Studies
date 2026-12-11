@@ -17,6 +17,8 @@
 #   --logdir   <path>           Dir containing musimLog_*.txt    (default: .)
 #   --htcdir   <path>           Dir containing HTCondor files    (default: .)
 #   --tmpdir   <path>           Scratch dir for the merged file  (default: .)
+#   --pnfsbase <path>           Storage base dir (default: /pnfs/iihe/muraves/muraves_SIM)
+#   --name     <file.root>      Merged file name (default: musimMC_run<N>_<flag>.root)
 #   --dryrun                    Print what would happen; do nothing
 # =============================================================================
 set -euo pipefail
@@ -58,6 +60,7 @@ LOG_DIR="."
 HTC_DIR="."
 TMP_DIR="."
 DRYRUN=0
+MERGED_NAME=""
 
 PNFS_BASE="/pnfs/iihe/muraves/muraves_SIM"
 
@@ -73,6 +76,8 @@ while [[ $# -gt 0 ]]; do
         --logdir)   LOG_DIR="$2";       shift 2 ;;
         --htcdir)   HTC_DIR="$2";       shift 2 ;;
         --tmpdir)   TMP_DIR="$2";       shift 2 ;;
+        --pnfsbase) PNFS_BASE="$2";     shift 2 ;;
+        --name)     MERGED_NAME="$2";   shift 2 ;;
         --dryrun)   DRYRUN=1;           shift   ;;
         *) die "Unknown option: $1" ;;
     esac
@@ -135,15 +140,15 @@ next_run_number() {
     local base="$1"
     local max=0 n
 
-    if ls "${base}"/musimData_run_[0-9]* &>/dev/null 2>&1; then
-        for d in "${base}"/musimData_run_[0-9]*; do
+    if ls "${base}"/musimMC_run_[0-9]* &>/dev/null 2>&1; then
+        for d in "${base}"/musimMC_run_[0-9]*; do
             [[ -d "${d}" ]] || continue
-            n="${d##*/musimData_run_}"
+            n="${d##*/musimMC_run_}"
             [[ "${n}" =~ ^[0-9]+$ ]] && (( n > max )) && max="${n}"
         done
     elif command -v gfal-ls &>/dev/null; then
         while IFS= read -r entry; do
-            [[ "${entry}" =~ ^musimData_run_([0-9]+)$ ]] && \
+            [[ "${entry}" =~ ^musimMC_run_([0-9]+)$ ]] && \
                 (( ${BASH_REMATCH[1]} > max )) && max="${BASH_REMATCH[1]}"
         done < <(gfal-ls "gsiftp://dcache-door.iihe.ac.be/${base}" 2>/dev/null || true)
     fi
@@ -152,7 +157,7 @@ next_run_number() {
 }
 
 RUN_ID=$(next_run_number "${DEST_BASE}")
-MERGED_NAME="musimData_run${RUN_ID}.root"
+MERGED_NAME="${MERGED_NAME:-musimMC_run${RUN_ID}_${FLAG}.root}"
 MERGED_PATH="${TMP_DIR}/${MERGED_NAME}"
 
 log "Run number : ${RUN_ID} -> ${MERGED_NAME}"
@@ -172,7 +177,7 @@ fi
 # --------------------------------------------------------------------------- #
 # Build destination directory tree
 # --------------------------------------------------------------------------- #
-RUN_DIR="${DEST_BASE}/musimData_run_${RUN_ID}"
+RUN_DIR="${DEST_BASE}/musimMC_run_${RUN_ID}"
 
 # Change this to whatever name you prefer for the per-job root files subdir
 INDIVIDUAL_ROOT_SUBDIR="individual_root_files"
