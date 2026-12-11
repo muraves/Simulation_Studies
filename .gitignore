@@ -28,3 +28,7 @@ images/
 *.nc
 PUMAS-and-TURTLE/Mulder/HTCondor/run_state/
 Double_ratio/old/muraves_chi2_plots/
+
+# Local-only Mulder analysis scripts
+PUMAS-and-TURTLE/Mulder/diagnostics_flux_kink.py
+PUMAS-and-TURTLE/Mulder/analyze_muon_states.py
