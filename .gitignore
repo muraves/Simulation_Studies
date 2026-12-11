@@ -3,23 +3,45 @@ build/
 build-cont/
 build-cont-t2b/
 *.txt
+!CMakeLists.txt
 generated_submit.condor
 *.log
 *.err
 *.png
 *.xml
-*.env
-build-t2b/
-!CMakeLists.txt
 .DS_Store
+*.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Regenarble caches and outputs
+*_cache/
+*.pdf
+*.csv
+*.json
+*.parquet
+images/
+*.npz
+*.grib
+*.nc
+PUMAS-and-TURTLE/Mulder/HTCondor/run_state/
+Double_ratio/old/muraves_chi2_plots/
+
+# Local-only Mulder analysis scripts
+PUMAS-and-TURTLE/Mulder/diagnostics_flux_kink.py
+PUMAS-and-TURTLE/Mulder/analyze_muon_states.py
+
+# Local-only folders, not shared
+PUMAS-and-TURTLE/Mulder/test_2/
+Skin_effect/
+
 .vscode/
 PUMAS-and-TURTLE/Mulder/mulder_output/
 
-# Analysis outputs
-*.pdf
-*.csv
-__pycache__/
-*_cache/
+# Build directories and Double_ratio analysis outputs
+build-t2b/
 Double_ratio/atmospheric_spaceweather_correlations/
 Double_ratio/chi2_morphing/
 Double_ratio/chi2_strip_analysis/
