@@ -3,9 +3,10 @@ name: Geant4 CI
 # When does this run?
 on:
   pull_request:        # when a PR is opened or updated
-  push:
-    branches:
-      - main           # when a PR is merged into main
+  push:                # on every push, any branch, that touches the simulation
+    paths:
+      - 'Geant4-simulation/**'
+      - '.github/workflows/geant4-ci.yml'
   workflow_dispatch:   # lets you press "Run workflow" manually in GitHub
 
 env:
