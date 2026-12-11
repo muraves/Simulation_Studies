@@ -24,11 +24,11 @@ jobs:
     steps:
       # Step 1: download your code onto the CI machine
       - name: Checkout code
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v5
 
       - name: Cache Geant4 datasets
         id: cache-geant4-data
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: /opt/geant4/data
           key: geant4-data-11.4.0-ftfp-bert
@@ -67,7 +67,7 @@ jobs:
       - name: Run simulation test
         run: |
           cd Geant4-simulation/build
-          ./MuravesSim ../run_ci_test.mac
+          ./MuravesSim --m ../run_ci_test.mac --generator EcoMug
         env:
           G4LEDATA: /opt/geant4/data/G4EMLOW8.8
           G4LEVELGAMMADATA: /opt/geant4/data/PhotonEvaporation6.1.2
