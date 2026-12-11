@@ -157,23 +157,27 @@ void RunAction::BeginOfRunAction(const G4Run* /*run*/)
     analysisManager->FinishNtuple();
 
     // tuple Id = 2 --- Primary particle-generation-level: non-triggering muon ---------
-    /*analysisManager->CreateNtuple("PrimaryGenData_NT", "Event-level information of generated primaries");
+    analysisManager->CreateNtuple("PrimaryGenData_NT", "Event-level information of generated primaries");
 
     analysisManager->CreateNtupleIColumn("Event"); // column Id = 0
     
-    analysisManager->CreateNtupleIColumn("NGenPart"); // column Id = 1
-    analysisManager->CreateNtupleIColumn("GenPartID");  // column Id = 2
-    analysisManager->CreateNtupleIColumn("GenPartPDG");  // column Id = 3
-    analysisManager->CreateNtupleDColumn("GenPartE"); // column Id = 4   
-    analysisManager->CreateNtupleDColumn("GenPartTheta"); // column Id = 5  
-    analysisManager->CreateNtupleDColumn("GenPartPhi"); // column Id = 6
-    analysisManager->CreateNtupleIColumn("Aborted"); // column Id = 7
+    analysisManager->CreateNtupleIColumn("GenPartID");  // column Id = 1
+    analysisManager->CreateNtupleIColumn("GenPartPDG");  // column Id = 2
+    analysisManager->CreateNtupleDColumn("GenPartE"); // column Id = 3   
+    analysisManager->CreateNtupleDColumn("GenPartTheta"); // column Id = 4  
+    analysisManager->CreateNtupleDColumn("GenPartPhi"); // column Id = 5
+    analysisManager->CreateNtupleIColumn("Aborted"); // column Id = 6
+    analysisManager->CreateNtupleIColumn("ClusterID");     // 7  
+    analysisManager->CreateNtupleIColumn("ProcessID");     // 8  
+    analysisManager->CreateNtupleDColumn("GenPosX"); // 9
+    analysisManager->CreateNtupleDColumn("GenPosY"); // 10
+    analysisManager->CreateNtupleDColumn("GenPosZ"); // 11
     //analysisManager->CreateNtupleIColumn("touchedRock"); // column Id = 8
     
 
     analysisManager->FinishNtuple();
 
-     // tuple Id = 3 --- Hit-level: non-triggering muon ------------------------
+    /* // tuple Id = 3 --- Hit-level: non-triggering muon ------------------------
     analysisManager->CreateNtuple("HitData_NT", "Hit-level information of hits in scintillator bars");
 
     analysisManager->CreateNtupleIColumn("Event"); // column Id = 0

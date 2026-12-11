@@ -95,8 +95,40 @@ void EventAction::EndOfEventAction(const G4Event* event)
   G4int nGenPart = 0;
   G4int nScintHit = 0;
  
+  // Fill primary-particle info into ntuple `ntupleId`
+  // (0 = triggering events, 2 = non-triggering events; same column layout)
+  auto fillPrimaries = [&](G4int ntupleId) {
+    analysisManager->FillNtupleIColumn(ntupleId, 0, eventID);
+    for ( int i = 0; i < event->GetNumberOfPrimaryVertex(); i++ ) {
+
+      G4ThreeVector vertexPos = event->GetPrimaryVertex(i)->GetPosition();
+
+      for ( int q = 0; q < event->GetPrimaryVertex(i)->GetNumberOfParticle(); q++ ) {
+                  
+        auto primary = event->GetPrimaryVertex(i)->GetPrimary(q);
+     
+        analysisManager->FillNtupleIColumn(ntupleId, 1, primary->GetTrackID());
+        analysisManager->FillNtupleIColumn(ntupleId, 2, primary->GetG4code()->GetPDGEncoding());
+        analysisManager->FillNtupleDColumn(ntupleId, 3, primary->GetTotalEnergy());
+        analysisManager->FillNtupleDColumn(ntupleId, 4, primary->GetMomentumDirection().theta());
+        analysisManager->FillNtupleDColumn(ntupleId, 5, primary->GetMomentumDirection().phi()); 
+        analysisManager->FillNtupleIColumn(ntupleId, 6, event->IsAborted());
+        analysisManager->FillNtupleIColumn(ntupleId, 7, clusterIdInt);
+        analysisManager->FillNtupleIColumn(ntupleId, 8, processIdInt); 
+        analysisManager->FillNtupleDColumn(ntupleId, 9, vertexPos.x() / mm);
+        analysisManager->FillNtupleDColumn(ntupleId, 10, vertexPos.y() / mm);
+        analysisManager->FillNtupleDColumn(ntupleId, 11, vertexPos.z() / mm);
+      }    
+      analysisManager->AddNtupleRow(ntupleId);
+    }
+  };
+
   auto hc = GetHC(event, fScintbarsHCID);
-  if ( !hc ) return;
+  if ( !hc ) {
+    // No hits collection -> treat as non-triggering
+    fillPrimaries(2);
+    return;
+  }
   
   auto nhit = hc->GetSize();
   //G4cout << "Nhit: " << nhit << G4endl;
@@ -149,31 +181,13 @@ void EventAction::EndOfEventAction(const G4Event* event)
       analysisManager->AddNtupleRow(1);
     }
     
-    // Loop over primaries
-    analysisManager->FillNtupleIColumn(0, 0, eventID);
-    for ( int i = 0; i < event->GetNumberOfPrimaryVertex(); i++ ) {
-
-      G4ThreeVector vertexPos = event->GetPrimaryVertex(i)->GetPosition();
-
-      for ( int q = 0; q < event->GetPrimaryVertex(i)->GetNumberOfParticle(); q++ ) {
-                  
-        auto primary = event->GetPrimaryVertex(i)->GetPrimary(q);
-     
-        analysisManager->FillNtupleIColumn(0, 1, primary->GetTrackID());
-        analysisManager->FillNtupleIColumn(0, 2, primary->GetG4code()->GetPDGEncoding());
-        analysisManager->FillNtupleDColumn(0, 3, primary->GetTotalEnergy());
-        analysisManager->FillNtupleDColumn(0, 4, primary->GetMomentumDirection().theta());
-        analysisManager->FillNtupleDColumn(0, 5, primary->GetMomentumDirection().phi()); 
-        analysisManager->FillNtupleIColumn(0, 6, event->IsAborted());
-        analysisManager->FillNtupleIColumn(0, 7, clusterIdInt);
-        analysisManager->FillNtupleIColumn(0, 8, processIdInt); 
-        analysisManager->FillNtupleDColumn(0, 9, vertexPos.x() / mm);
-        analysisManager->FillNtupleDColumn(0, 10, vertexPos.y() / mm);
-        analysisManager->FillNtupleDColumn(0, 11, vertexPos.z() / mm);
-      }    
-      analysisManager->AddNtupleRow(0);
-    }
-}
+    // Primaries of triggering event
+    fillPrimaries(0);
+  }
+  else {
+    // Primaries of non-triggering event (no hits saved)
+    fillPrimaries(2);
+  }
 
   /*else { //return;   
     for ( unsigned long i = 0; i < nhit; i++ ) {
