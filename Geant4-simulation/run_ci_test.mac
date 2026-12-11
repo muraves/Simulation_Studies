@@ -8,7 +8,7 @@
 /process/verbose 0
 
 # Configuration
-#/control/execute geometry.mac
+/control/execute ../geometry.mac
 #/muraves/dataPath /Users/dorageeraerts/Documents/PhD/simulation/Muraves/MuravesSim_Data/runs/tests
 #/EcoMug/readConfig ecomug_config.txt
 

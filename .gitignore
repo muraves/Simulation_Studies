@@ -36,3 +36,8 @@ PUMAS-and-TURTLE/Mulder/analyze_muon_states.py
 # Local-only folders, not shared
 PUMAS-and-TURTLE/Mulder/test_2/
 Skin_effect/
+
+# From master
+!CMakeLists.txt
+.vscode/
+PUMAS-and-TURTLE/Mulder/mulder_output/
