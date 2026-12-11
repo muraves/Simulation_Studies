@@ -4,6 +4,10 @@
 #   run_bin_job.sh <az_start> <az_end> <el> <job_index> <cluster_id> <dphi> <del> <rho> <n_E> <nEvents>
 set -e
 
+# Source the config first, so the per-job arguments below take precedence
+# over its defaults (DPHI, DEL, RHO, N_E, NEVENTS).
+source muraves_mulder_config.sh   # OUTPUT_HOST, SIF_PATH, PHI_OFFSET, ... defined here
+
 AZ_START=$1
 AZ_END=$2
 EL=$3
@@ -14,8 +18,6 @@ DEL=$7
 RHO=$8
 N_E=$9
 NEVENTS=${10}
-
-source muraves_mulder_config.sh   # OUTPUT_HOST, SIF_PATH, PHI_OFFSET, ... defined here
 
 OUTPUT_DIR="${OUTPUT_HOST}/${CLUSTER_ID}"
 EL_MAX=$(awk -v a="$EL" -v d="$DEL" 'BEGIN{printf "%.6g", a+d}')
@@ -37,9 +39,12 @@ mkdir -p "$LOCAL_OUT" "$LOCAL_HOME"
 
 PYTHON=/opt/conda/envs/muraves-mulder/bin/python
 
-# Common singularity options. --cleanenv keeps host PATH/PYTHONPATH/etc. out.
+# Common singularity options. --cleanenv keeps host PATH/PYTHONPATH/etc. out,
+# but also drops Condor's OMP/OPENBLAS_NUM_THREADS=1, so set them explicitly:
+# otherwise numpy's OpenBLAS starts one thread per host CPU on a 1-core slot.
 SING_OPTS=(
     --cleanenv
+    --env OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1
     --home "${LOCAL_HOME}:/home/$(id -un)"
     --bind "${LOCAL_OUT}:${OUTPUT_CONTAINER}"
     --bind "${DATA_PATH_HOST}:${DATA_PATH_CONTAINER}"
